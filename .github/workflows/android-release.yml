@@ -97,6 +97,7 @@ jobs:
           npm run lint
           npm run build
         env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
           VITE_GOLD_EDITION: 'true'
           VITE_STORE_BUILD: 'false'
           VITE_GITHUB_REPOSITORY: ${{ github.repository }}
