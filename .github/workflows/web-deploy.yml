@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run lint
       - run: npm run build
         env:
@@ -61,6 +63,8 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.vercel.outputs.configured == 'true'
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm install --global vercel@64.5.0
         if: steps.vercel.outputs.configured == 'true'
       - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
