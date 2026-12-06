@@ -1,11 +1,11 @@
 {
-    "version":  "1.9.0",
+    "version":  "1.1.83",
     "packageId":  "com.englishtok.gold",
-    "apkUrl":  "/lin-go-gold-1.9.0.apk",
-    "sha256":  "65D89E3EAF4573DAEF82BB25C55D2F8EB80DBA37A52DC04C6A6960E48A6AD53E",
-    "size":  93349243,
+    "apkUrl":  "/lin-go-gold-1.1.83.apk",
+    "sha256":  "038C6495A1D3D628E3F8347ACA8ACF1522B88F184C4C6A17EF15AA50259AB240",
+    "size":  93162422,
     "minimumAndroidSdk":  24,
-    "notes":  "تحديث Gold 1.9.0: توحيد الشخصيات الكرتونية في كل المسارات والدروس (ليو وجيجي وأليكس ومايا وسارة وديفيد وآرثر وإيلينا)، وتوحيد رقم الإصدار بين الموقع والتطبيقتين، وتحسينات عامة.",
-    "releaseUrl":  "https://github.com/hmachikh16-boop/englishtok/releases/tag/gold-v1.9.0",
-    "publishedAt":  "2026-12-06T22:10:00.000Z"
+    "notes":  "الإصدار الرسمي الحالي Lin Go Gold 1.1.83: الشخصيات ثلاثية الأبعاد المتوافقة مع واجهة الدروس، وتحسينات التطبيق والدروس. التحديثات القادمة ستصل تلقائيًا إلى هذا الإصدار.",
+    "releaseUrl":  "https://github.com/hmachikh16-boop/englishtok/releases/tag/gold-v1.1.83",
+    "publishedAt":  "2026-12-06T23:30:00.000Z"
 }
