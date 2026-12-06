@@ -1,7 +1,7 @@
 {
   "name": "english-tok",
   "private": true,
-  "version": "1.8.6",
+  "version": "1.9.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -60,5 +60,11 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "onnxruntime-node@1.21.0": true,
+    "protobufjs@7.6.6": true,
+    "sharp@0.34.5": true
   }
 }

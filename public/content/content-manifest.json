@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-14T15:44:23.870Z",
+  "generatedAt": "2026-12-06T21:43:27.080Z",
   "en": {
-    "version": "814a7fa9e9661f4b",
+    "version": "bb2b63c759d98cb9",
     "url": "/content/learning-path.json",
-    "bytes": 2927177
+    "bytes": 2928071
   },
   "fr": {
-    "version": "492cac58c3201c52",
+    "version": "1f565b7002e32ead",
     "url": "/content/learning-path-fr.json",
-    "bytes": 3250822
+    "bytes": 3330269
   }
 }

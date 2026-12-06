@@ -49,10 +49,11 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             version="$INPUT_VERSION"
-            tag="v$version"
+            tag="gold-v$version"
           else
             tag="$GITHUB_REF_NAME"
-            version="${tag#v}"
+            version="${tag#gold-v}"
+            version="${version#v}"
           fi
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Release version must use stable semantic versioning (for example 1.2.3)." >&2
@@ -63,9 +64,9 @@ jobs:
             echo "Release tag $version does not match package.json version $package_version." >&2
             exit 1
           fi
-          latest_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
-          if [[ -n "$latest_tag" ]]; then
-            latest_version="${latest_tag#v}"
+          latest_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 60 --json tagName --jq '[.[].tagName | select(test("^(gold-)?v?[0-9]+\\.[0-9]+\\.[0-9]+$"))][0]' 2>/dev/null || true)"
+          if [[ -n "$latest_tag" && "$latest_tag" != "null" ]]; then
+            latest_version="${latest_tag##*v}"
             if [[ ! "$latest_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
               [[ "$(printf '%s\n' "$latest_version" "$version" | sort -V | tail -n 1)" == "$latest_version" &&
                 "$version" != "$latest_version" ]]; then
@@ -94,6 +95,8 @@ jobs:
           npm run lint
           npm run build
         env:
+          VITE_GOLD_EDITION: 'true'
+          VITE_STORE_BUILD: 'false'
           VITE_GITHUB_REPOSITORY: ${{ github.repository }}
 
       - name: Synchronize Capacitor Android
@@ -119,7 +122,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./gradlew assembleRelease \
+          ./gradlew assembleGoldRelease \
             -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
@@ -132,7 +135,7 @@ jobs:
           RELEASE_NOTES: ${{ github.event.release.body }}
         run: |
           set -euo pipefail
-          apk="android/app/build/outputs/apk/release/app-release.apk"
+          apk="android/app/build/outputs/apk/gold/release/app-gold-release.apk"
           test -s "$apk"
           apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           if [[ -z "$apksigner_path" ]]; then
@@ -140,7 +143,7 @@ jobs:
             exit 1
           fi
           "$apksigner_path" verify --verbose "$apk"
-          named_apk="english-tok-${{ steps.release.outputs.version }}.apk"
+          named_apk="lin-go-gold-${{ steps.release.outputs.version }}.apk"
           cp "$apk" "$named_apk"
           node scripts/create-update-manifest.mjs "${{ steps.release.outputs.version }}" "$named_apk"
           echo "apk=$named_apk" >> "$GITHUB_OUTPUT"
@@ -156,7 +159,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --target "$GITHUB_SHA" \
-              --title "EnglishTok $RELEASE_VERSION" \
+              --title "Lin Go Gold $RELEASE_VERSION" \
               --generate-notes
           fi
           RELEASE_NOTES="$(gh release view "$RELEASE_TAG" --json body --jq '.body')"

@@ -38,7 +38,14 @@ export type CharacterDesign =
   /** Leo, the clever dog of the CEFR A1 beginner track. */
   | 'dog-leo'
   /** Gigi, the creative giraffe of the CEFR A1 beginner track. */
-  | 'giraffe-gigi';
+  | 'giraffe-gigi'
+  /** Named people of the curriculum, drawn with the shared human skeleton. */
+  | 'boy-alex'
+  | 'girl-maya'
+  | 'girl-sarah'
+  | 'boy-david'
+  | 'man-arthur'
+  | 'woman-elena';
 
 export interface Character {
   id: string;

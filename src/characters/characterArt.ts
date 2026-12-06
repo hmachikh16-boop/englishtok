@@ -76,6 +76,103 @@ const humanHead = (skin: string): string =>
 
 /* ------------------------------------------------------------------ humans */
 
+interface HumanOptions {
+  hair: string;
+  hairLight: string;
+  shirt: string;
+  shirtLight: string;
+  /** When set, the character wears trousers in this colour. */
+  pants?: string;
+  /** Otherwise a skirt in this colour. */
+  skirt?: string;
+  trim?: string;
+  shoe?: string;
+  shoeShade?: string;
+  style?: 'short' | 'spiky' | 'curly' | 'ponytail' | 'bob' | 'bun';
+  glasses?: boolean;
+  skin?: string;
+  skinShade?: string;
+}
+
+/**
+ * Flexible human character shared by every named person of the curriculum.
+ * The same skeleton is used everywhere so each character keeps one identity
+ * across the English, French and gold tracks.
+ */
+const human = (o: HumanOptions, opts: CharacterArtOptions): string => {
+  const skin = o.skin ?? SKIN;
+  const shade = o.skinShade ?? SKIN_SHADE;
+  const style = o.style ?? 'short';
+  const shoe = o.shoe ?? '#ffffff';
+  const shoeShade = o.shoeShade ?? '#e3ebf7';
+
+  const lower = o.pants
+    ? legPair(o.pants, shoe, shoeShade)
+    : half(`
+        <rect x="-31" y="-80" width="20" height="66" rx="10" fill="${skin}"/>
+        <path d="M-39 -18 h27 a12 12 0 0 1 12 12 v6 h-39 z" fill="${shoe}"/>
+        <path d="M-39 -9 h39 v9 h-39 z" fill="${shoeShade}"/>
+      `);
+
+  const skirt = o.pants
+    ? ''
+    : `
+      <path d="M-38 -84 L38 -84 L54 -44 L-54 -44 Z" fill="${o.skirt ?? o.shirt}"/>
+      <path d="M-54 -44 L54 -44 L54 -37 L-54 -37 Z" fill="${o.trim ?? o.shirtLight}"/>
+    `;
+
+  const hairBack =
+    style === 'ponytail'
+      ? `<path d="M38 -188 C56 -176 60 -148 46 -126 C52 -152 44 -174 32 -184 Z" fill="${o.hair}"/>`
+      : style === 'bob'
+        ? half(`<path d="M-46 -178 C-51 -152 -47 -126 -38 -114 C-42 -138 -40 -160 -35 -176 Z" fill="${o.hair}"/>`)
+        : style === 'bun'
+          ? `<circle cx="0" cy="-222" r="16" fill="${o.hair}"/><circle cx="-5" cy="-226" r="5" fill="${o.hairLight}" opacity="0.8"/>`
+          : '';
+
+  const hairFront =
+    style === 'spiky'
+      ? `<path d="M-38 -184 L-30 -208 L-20 -190 L-10 -214 L2 -192 L14 -214 L24 -190 L34 -206 L38 -184 C20 -198 -20 -198 -38 -184 Z" fill="${o.hair}"/>`
+      : style === 'curly'
+        ? `<g fill="${o.hair}">
+            <circle cx="-30" cy="-196" r="14"/><circle cx="-10" cy="-206" r="15"/>
+            <circle cx="12" cy="-206" r="15"/><circle cx="30" cy="-196" r="14"/>
+            <circle cx="-38" cy="-182" r="10"/><circle cx="38" cy="-182" r="10"/>
+          </g>
+          <path d="M-20 -207 C-8 -213 10 -213 20 -206" stroke="${o.hairLight}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>`
+        : style === 'ponytail'
+          ? `<path d="M-39 -186 C-28 -206 20 -210 39 -190 C22 -198 4 -198 -6 -186 C-14 -198 -28 -200 -39 -186 Z" fill="${o.hair}"/>
+             <path d="M-26 -199 C-13 -209 12 -209 24 -199 C9 -204 -11 -204 -26 -199 Z" fill="${o.hairLight}" opacity="0.85"/>`
+          : style === 'bob'
+            ? `<path d="M-40 -190 C-32 -212 32 -212 40 -190 C35 -168 31 -156 24 -148 C30 -168 25 -186 0 -181 C-25 -186 -30 -168 -24 -148 C-31 -156 -35 -168 -40 -190 Z" fill="${o.hair}"/>
+               <path d="M-24 -201 C-12 -209 12 -209 24 -200 C10 -204 -10 -204 -24 -201 Z" fill="${o.hairLight}" opacity="0.85"/>`
+            : `<path d="M-39 -186 C-30 -208 30 -208 39 -186 C24 -199 6 -196 0 -184 C-6 -196 -24 -199 -39 -186 Z" fill="${o.hair}"/>
+               <path d="M-24 -200 C-12 -208 12 -208 24 -199 C10 -203 -10 -203 -24 -200 Z" fill="${o.hairLight}" opacity="0.85"/>`;
+
+  const glasses = o.glasses
+    ? `<g>
+        <circle cx="-13.5" cy="-176" r="11" fill="rgba(255,255,255,0.35)" stroke="#24303a" stroke-width="2.6"/>
+        <circle cx="13.5" cy="-176" r="11" fill="rgba(255,255,255,0.35)" stroke="#24303a" stroke-width="2.6"/>
+        <path d="M-2.5 -176 h5 M-24.5 -178 l-7 -2 M24.5 -178 l7 -2" stroke="#24303a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </g>`
+    : '';
+
+  return `
+  ${shadow()}
+  ${lower}
+  <path d="M-42 -142 C-48 -116 -45 -88 -37 -76 L37 -76 C45 -88 48 -116 42 -142 Z" fill="${o.shirt}"/>
+  <path d="M-42 -142 C-46 -122 -44 -98 -39 -84 L-18 -84 C-24 -102 -26 -124 -24 -142 Z" fill="${o.shirtLight}" opacity="0.5"/>
+  ${skirt}
+  ${half(arm(skin, o.shirt))}
+  ${neck(skin)}
+  ${hairBack}
+  <circle cx="0" cy="-172" r="38" fill="${skin}" stroke="${shade}" stroke-width="1.5" stroke-opacity="0.5"/>
+  ${hairFront}
+  ${humanFace(o.hair, skin, shade, opts)}
+  ${glasses}
+`;
+};
+
 const boyMonster = (opts: CharacterArtOptions): string => `
   ${shadow()}
   ${legPair('#5a6ad4', '#f4f8ff', '#dbe5f7')}
@@ -364,6 +461,18 @@ const DESIGNS: Record<
   'dog-brown': dog,
   'dog-leo': leoDog,
   'giraffe-gigi': giraffeGigi,
+  'boy-alex': (o) =>
+    human({ hair: '#33251d', hairLight: '#4d3a2c', shirt: '#2563eb', shirtLight: '#60a5fa', pants: '#1e3a8a', style: 'spiky' }, o),
+  'girl-maya': (o) =>
+    human({ hair: '#3b2314', hairLight: '#5c3a24', shirt: '#0d9488', shirtLight: '#5eead4', skirt: '#0f766e', trim: '#14b8a6', style: 'ponytail' }, o),
+  'girl-sarah': (o) =>
+    human({ hair: '#2f1b12', hairLight: '#4a2c1a', shirt: '#db2777', shirtLight: '#f9a8d4', skirt: '#9d174d', trim: '#ec4899', style: 'curly' }, o),
+  'boy-david': (o) =>
+    human({ hair: '#1f1712', hairLight: '#3a2e24', shirt: '#4338ca', shirtLight: '#818cf8', pants: '#312e81', style: 'short' }, o),
+  'man-arthur': (o) =>
+    human({ hair: '#4a4a4a', hairLight: '#6b6b6b', shirt: '#0f766e', shirtLight: '#2dd4bf', pants: '#1f2937', style: 'short', glasses: true }, o),
+  'woman-elena': (o) =>
+    human({ hair: '#5c2c1a', hairLight: '#7c4a2e', shirt: '#7c3aed', shirtLight: '#c4b5fd', skirt: '#5b21b6', trim: '#8b5cf6', style: 'ponytail' }, o),
 };
 
 /**
