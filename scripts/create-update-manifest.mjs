@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 const [version, apkPath] = process.argv.slice(2);
 if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || !apkPath) {
@@ -10,7 +10,9 @@ if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || !apkPath) {
 
 const config = JSON.parse(await readFile(resolve('capacitor.config.json'), 'utf8'));
 const repository = process.env.GITHUB_REPOSITORY;
-const releaseTag = `v${version}`;
+const releaseTag = `${process.env.RELEASE_TAG_PREFIX ?? 'v'}${version}`;
+const packageId = process.env.UPDATE_PACKAGE_ID || config.appId;
+const apkName = basename(apkPath);
 if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? '')) {
   throw new Error('GITHUB_REPOSITORY must identify the public release repository.');
 }
@@ -23,8 +25,8 @@ for await (const chunk of createReadStream(resolve(apkPath))) {
 const manifest = {
   schemaVersion: 1,
   version,
-  packageId: config.appId,
-  apkUrl: `https://github.com/${repository}/releases/download/${releaseTag}/english-tok-${version}.apk`,
+  packageId,
+  apkUrl: `https://github.com/${repository}/releases/download/${releaseTag}/${apkName}`,
   sha256: apkHash.digest('hex'),
   minimumAndroidSdk: 24,
   notes: process.env.RELEASE_NOTES ?? '',

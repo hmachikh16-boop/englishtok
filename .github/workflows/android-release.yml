@@ -164,6 +164,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --target "$GITHUB_SHA" \
               --title "Lin Go Gold $RELEASE_VERSION" \
+              --prerelease \
               --generate-notes
           fi
           RELEASE_NOTES="$(gh release view "$RELEASE_TAG" --json body --jq '.body')"
